@@ -52,15 +52,23 @@ const lastRace = {
   })),
 };
 
-const ferrariSeason = calendar.concat(calendar).map((race, i) => ({
-  ...race,
-  season: "2026",
-  round: String(i + 1),
-  Results: [
-    { position: String((i % 5) + 1), points: String([25, 18, 15, 12, 10][i % 5]), grid: "3", laps: "57", status: "Finished", Driver: driver(D[0]), Constructor: C.ferrari },
-    { position: String(((i + 2) % 7) + 2), points: String([18, 15, 12, 10, 8, 6, 4][(i + 2) % 7]), grid: "5", laps: "57", status: "Finished", Driver: driver(D[3]), Constructor: C.ferrari },
-  ],
-}));
+// Sample season for any team: 6 rounds with both of its drivers
+function teamSeason(teamId: string) {
+  const drivers = D.filter((d) => d[6].constructorId === teamId);
+  return calendar.concat(calendar).map((race, i) => ({
+    ...race,
+    season: "2026",
+    round: String(i + 1),
+    Results: drivers.map((d, j) => {
+      const pos = ((i + j * 3) % 8) + 1;
+      return {
+        position: String(pos), points: String([25, 18, 15, 12, 10, 8, 6, 4][pos - 1]),
+        grid: String(((pos + i) % 10) + 1), laps: "57", status: "Finished",
+        Driver: driver(d), Constructor: d[6],
+      };
+    }),
+  }));
+}
 
 export function mockResponse(path: string) {
   // Team totals (wins, poles, titles): sample numbers only
@@ -72,9 +80,8 @@ export function mockResponse(path: string) {
       path.includes("driverStandings/1") ? 15 : 1120;
     return { MRData: { total: String(total) } };
   }
-  if (path.includes("/constructors/") && path.includes("results.json")) {
-    return { MRData: { RaceTable: { Races: ferrariSeason } } };
-  }
+  const team = path.match(/\/constructors\/([a-z_]+)\/results\.json/)?.[1];
+  if (team) return { MRData: { RaceTable: { Races: teamSeason(team) } } };
   if (path.includes("driverStandings")) {
     return { MRData: { StandingsTable: { StandingsLists: [{
       season: "2026", round: "24",
