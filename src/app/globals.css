@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ── Slipstream design tokens ─────────────────────────────── */
+@theme {
+  --color-carbon-950: #07070a;
+  --color-carbon-900: #0d0d12;
+  --color-carbon-800: #15151c;
+  --color-carbon-700: #1f1f29;
+  --color-carbon-600: #2c2c3a;
+  --color-ash: #9a9aab;
+  --color-chalk: #ececf2;
+  --color-rosso: #e8002d;
+  --color-rosso-dark: #a30020;
+  --color-amber: #ffb800;
+
+  --font-display: "Titillium Web", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--color-carbon-950);
+  color: var(--color-chalk);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+::selection {
+  background: var(--color-rosso);
+  color: white;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Subtle carbon-weave background used on hero + cards */
+.carbon-weave {
+  background-color: var(--color-carbon-900);
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.018) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.018) 75%);
+  background-size: 6px 6px;
+}
+
+/* Track-grid lines for the hero */
+.track-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 70% 40%, black 30%, transparent 75%);
+}
+
+/* Section label: small caps with a red tick */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 3px;
+  background: var(--color-rosso);
+  transform: skewX(-20deg);
+}
+
+@keyframes streak {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(400%); }
+}
+.speed-streak {
+  animation: streak 2.8s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speed-streak { animation: none; opacity: 0; }
 }
