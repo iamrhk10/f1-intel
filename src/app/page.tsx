@@ -28,7 +28,7 @@ export default function HomePage() {
         {/* Photo: full background on phones, right half on laptops */}
         <div className="absolute inset-0 overflow-hidden lg:left-auto lg:w-[55%]">
           <Image
-            src="/images/hero-1.jpg"
+            src="/images/ferrari-hero.jpg"
             alt="A Ferrari Formula 1 car on display"
             fill
             priority

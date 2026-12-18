@@ -20,7 +20,7 @@ export default function FerrariPage() {
       <section className="relative overflow-hidden border-b border-white/5">
         <div className="absolute inset-0 overflow-hidden">
           <Image
-            src="/images/hero-1.jpg"
+            src="/images/ferrari-hero.jpg"
             alt="A Ferrari Formula 1 car on display"
             fill
             priority

@@ -125,24 +125,37 @@ export interface TeamStats {
   races: number;
 }
 
-/** All-time numbers for one team, counted live from the API. */
-export async function getTeamStats(team: string): Promise<Result<TeamStats>> {
+/**
+ * All-time numbers for one team, counted live from the API.
+ * Jolpica allows only ~4 requests per second, so we ask one at a time
+ * instead of all at once. Each number is optional: if one query fails,
+ * the others still show.
+ */
+export async function getTeamStats(team: string): Promise<Result<Partial<TeamStats>>> {
   "use cache";
   cacheTag("team-stats");
-  try {
-    const [wins, poles, constructorTitles, driverTitles, races] = await Promise.all([
-      getTotal(`/constructors/${team}/results/1.json`),
-      getTotal(`/constructors/${team}/qualifying/1.json`),
-      getTotal(`/constructors/${team}/constructorStandings/1/seasons.json`),
-      getTotal(`/constructors/${team}/driverStandings/1/seasons.json`),
-      getTotal(`/constructors/${team}/races.json`),
-    ]);
-    cacheLife("days");
-    return { ok: true, data: { wins, poles, constructorTitles, driverTitles, races } };
-  } catch (e) {
-    cacheLife("seconds");
-    return { ok: false, error: (e as Error).message };
+  const queries: [keyof TeamStats, string][] = [
+    ["races", `/constructors/${team}/races.json`],
+    ["wins", `/constructors/${team}/results/1.json`],
+    ["poles", `/constructors/${team}/qualifying/1.json`],
+    ["driverTitles", `/constructors/${team}/driverStandings/1/seasons.json`],
+    ["constructorTitles", `/constructors/${team}/constructorStandings/1/seasons.json`],
+  ];
+  const data: Partial<TeamStats> = {};
+  let failed = 0;
+  for (const [key, path] of queries) {
+    try {
+      data[key] = await getTotal(path);
+    } catch {
+      failed++;
+    }
+    await new Promise((r) => setTimeout(r, 300)); // stay under the rate limit
   }
+  // Only cache for long if every number loaded
+  if (failed === 0) cacheLife("days");
+  else cacheLife("seconds");
+  if (failed === queries.length) return { ok: false, error: "All team stats requests failed" };
+  return { ok: true, data };
 }
 
 /** Every race this season with both of the team's drivers' results. */
