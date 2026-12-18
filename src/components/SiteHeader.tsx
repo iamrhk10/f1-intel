@@ -22,7 +22,7 @@ export function SiteHeader() {
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <Logo />
           <span className="text-lg font-black uppercase italic tracking-tight">
-            Slip<span className="text-rosso">stream</span>
+            R<span className="text-rosso">BOX</span>
           </span>
         </Link>
 

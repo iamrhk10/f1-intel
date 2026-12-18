@@ -38,7 +38,7 @@ async function getJson(path: string): Promise<any> {
     signal: AbortSignal.timeout(8000),
     headers: {
       Accept: "application/json",
-      "User-Agent": "Slipstream F1 fan site (github.com/iamrhk10/f1-intel)",
+      "User-Agent": "RBOX F1 fan site (github.com/iamrhk10/f1-intel)",
     },
   });
   if (!res.ok) {

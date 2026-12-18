@@ -12,8 +12,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: {
-    default: "Slipstream: Formula 1 data, cars & tech",
-    template: "%s · Slipstream",
+    default: "RBOX: Formula 1 data, cars & tech",
+    template: "%s · RBOX",
   },
   description:
     "An unofficial Formula 1 fan site: live standings, race results, how F1 cars work, and a deep dive into Scuderia Ferrari.",

@@ -28,12 +28,12 @@ export default function HomePage() {
         {/* Photo: full background on phones, right half on laptops */}
         <div className="absolute inset-0 overflow-hidden lg:left-auto lg:w-[55%]">
           <Image
-            src="/images/ferrari-hero.jpg"
-            alt="A Ferrari Formula 1 car on display"
+            src="/images/home-tifosi.jpg"
+            alt="Ferrari fans with flags and green smoke at a Grand Prix"
             fill
             priority
             sizes="(min-width: 1024px) 55vw, 100vw"
-            className="hero-zoom object-cover object-[center_65%]"
+            className="hero-zoom object-cover object-[center_62%]"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-carbon-950 via-carbon-950/40 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-transparent to-carbon-950/40" />
@@ -65,7 +65,7 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <p className="absolute bottom-3 right-4 font-mono text-[10px] text-white/40">Photo: Unsplash</p>
+        <p className="absolute bottom-3 right-4 font-mono text-[10px] text-white/40">Photo: Enrico Miglioranza / Unsplash</p>
       </section>
 
       {/* Race weekend */}

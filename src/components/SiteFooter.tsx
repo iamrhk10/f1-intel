@@ -4,7 +4,10 @@ export function SiteFooter() {
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 text-sm text-ash md:grid-cols-[2fr_1fr]">
           <div className="space-y-3">
             <p className="font-black uppercase italic text-chalk">
-              Slip<span className="text-rosso">stream</span>
+              R<span className="text-rosso">BOX</span>
+            </p>
+            <p className="font-mono text-xs text-chalk/70">
+              Named after &ldquo;box, box&rdquo;, the radio call that brings a driver into the pits.
             </p>
             <p className="max-w-xl leading-relaxed">
               An unofficial fan project. Not affiliated with, endorsed by, or connected to
