@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "@fontsource/titillium-web/400.css";
 import "@fontsource/titillium-web/600.css";
 import "@fontsource/titillium-web/700.css";
@@ -22,7 +23,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full">
       <body className="flex min-h-full flex-col">
-        <SiteHeader />
+        {/* The header reads the current URL, so it gets its own loading boundary */}
+        <Suspense fallback={<div className="sticky top-0 z-50 h-16 border-b border-white/5 bg-carbon-950/80" />}>
+          <SiteHeader />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

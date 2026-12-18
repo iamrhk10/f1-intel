@@ -98,6 +98,17 @@ export function mockResponse(path: string) {
     }] } } };
   }
   if (path.includes("last/results")) return { MRData: { RaceTable: { Races: [lastRace] } } };
+  // Season races: rounds 1-2 finished, round 3 next
+  const season = calendar.map((r) => ({ ...r, season: "2026" }));
+  if (path.includes("/current/results/1.json")) {
+    return { MRData: { RaceTable: { Races: season.slice(0, 2).map((r) => ({ ...r, Results: lastRace.Results.slice(0, 1) })) } } };
+  }
+  const round = path.match(/^\/current\/(\d+)\/results/)?.[1];
+  if (round) {
+    const race = season.find((r) => r.round === round);
+    return { MRData: { RaceTable: { Races: race && Number(round) <= 2 ? [{ ...race, Results: lastRace.Results }] : [] } } };
+  }
+  if (path === "/current.json") return { MRData: { RaceTable: { Races: season } } };
   return { MRData: { RaceTable: { Races: calendar } } };
 }
 

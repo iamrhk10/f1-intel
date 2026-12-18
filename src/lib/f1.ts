@@ -173,3 +173,33 @@ export async function getTeamSeasonResults(
     return { ok: false, error: (e as Error).message };
   }
 }
+
+/* ── Season-wide queries (used by the Races pages) ───────────── */
+
+/** The winner of every finished round this season, keyed by round number. */
+export async function getSeasonWinners(): Promise<Result<RaceWithResults[]>> {
+  "use cache";
+  cacheTag("results");
+  try {
+    const json = await getJson(`/current/results/1.json?limit=100`);
+    cacheLife("hours");
+    return { ok: true, data: json.MRData.RaceTable.Races ?? [] };
+  } catch (e) {
+    cacheLife("seconds");
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
+/** Full classification for one round of this season. */
+export async function getRaceResults(round: string): Promise<Result<RaceWithResults | null>> {
+  "use cache";
+  cacheTag("results");
+  try {
+    const json = await getJson(`/current/${round}/results.json?limit=100`);
+    cacheLife("hours");
+    return { ok: true, data: json.MRData.RaceTable.Races[0] ?? null };
+  } catch (e) {
+    cacheLife("seconds");
+    return { ok: false, error: (e as Error).message };
+  }
+}
