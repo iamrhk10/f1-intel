@@ -75,30 +75,36 @@ export default function FerrariPage() {
           {CARS.map((car) => (
             <article
               key={car.name}
-              className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-sm border border-white/5 bg-gradient-to-br from-rosso-dark/60 via-carbon-900 to-carbon-950 p-5"
+              className="group relative flex h-80 flex-col justify-end overflow-hidden rounded-sm border border-white/5 bg-carbon-900"
             >
-              {car.image ? (
+              {car.image && (
+                // Remote photo from Wikimedia, loaded straight from their servers
                 <Image
                   src={car.image}
-                  alt={`Ferrari ${car.name}`}
+                  alt={`Ferrari ${car.name} (${car.year})`}
                   fill
+                  unoptimized
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition duration-700 group-hover:scale-105"
+                  className="object-cover transition duration-700 group-hover:scale-110"
                 />
-              ) : (
-                <span className="pointer-events-none absolute -right-3 top-2 select-none text-8xl font-black italic text-white/[0.04]">
-                  {car.year}
-                </span>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-carbon-950/50 to-transparent" />
-              <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-carbon-950/60 to-carbon-950/0" />
+              <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-rosso transition duration-500 group-hover:scale-x-100" />
+              <div className="relative p-5">
                 <p className="font-mono text-sm text-rosso">{car.year}</p>
                 <h3 className="mt-1 text-3xl font-black uppercase italic">{car.name}</h3>
-                <p className="mt-1 text-sm leading-snug text-ash">{car.fact}</p>
+                <p className="mt-1 text-sm leading-snug text-chalk/80">{car.fact}</p>
+                {car.credit && (
+                  <a
+                    href={car.credit.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 block font-mono text-[10px] text-white/40 transition hover:text-white/80"
+                  >
+                    Photo: {car.credit.author} · {car.credit.license}
+                  </a>
+                )}
               </div>
-              {car.credit && (
-                <p className="absolute right-2 top-2 font-mono text-[9px] text-white/40">{car.credit}</p>
-              )}
             </article>
           ))}
         </div>
