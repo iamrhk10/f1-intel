@@ -1,3 +1,5 @@
+import { PageHero } from "@/components/PageHero";
+import { PHOTOS } from "@/lib/photos";
 import { CarAnatomy } from "@/components/cars/CarAnatomy";
 import { EXPLAINERS, NUMBERS_2026 } from "@/lib/cars";
 
@@ -11,20 +13,12 @@ export default function CarsPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-white/5">
-        <div className="track-grid absolute inset-0" />
-        <div className="absolute -right-40 top-0 h-full w-[50%] -skew-x-[18deg] bg-gradient-to-l from-rosso/20 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-5 pb-14 pt-20">
-          <p className="eyebrow">Engineering, explained</p>
-          <h1 className="mt-4 text-6xl font-black uppercase italic leading-[0.9] md:text-8xl">
-            Cars &amp; <span className="text-rosso">tech</span>
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-ash">
-            2026 brought the biggest rule change in F1&apos;s history: new engines, new aero, lighter
-            cars. Here&apos;s how a modern F1 car works, one part at a time.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Engineering, explained"
+        title={<>Cars &amp; <span className="text-rosso">tech</span></>}
+        blurb="2026 brought the biggest rule change in F1's history: new engines, new aero, lighter cars. Here's how a modern F1 car works, one part at a time."
+        photo={PHOTOS.cars}
+      />
 
       {/* Interactive anatomy */}
       <section className="mx-auto max-w-7xl px-5 pt-16">

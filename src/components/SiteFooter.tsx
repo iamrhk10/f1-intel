@@ -12,44 +12,24 @@ export function SiteFooter() {
   const year = 2026;
   return (
     <footer className="mt-28 border-t border-white/5 bg-carbon-950">
-      {/* Engineer banner */}
+      {/* Engineer credit */}
       <div className="border-b border-white/5">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="eyebrow">Designed &amp; engineered by</p>
-            <p className="mt-3 text-3xl font-black uppercase italic md:text-4xl">{ENGINEER.name}</p>
-            <p className="mt-1 text-ash">
-              {ENGINEER.role} · Next.js, TypeScript, data-driven web apps
-            </p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ash">Designed &amp; engineered by</p>
+            <p className="mt-1 text-lg font-bold uppercase italic tracking-wide">{ENGINEER.name}</p>
+            <p className="text-xs text-ash">{ENGINEER.role} · Next.js, TypeScript, data-driven web apps</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {ENGINEER.linkedin && (
-              <a
-                href={ENGINEER.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="-skew-x-12 bg-rosso px-5 py-3 font-bold uppercase tracking-wide text-white transition hover:bg-rosso-dark"
-              >
-                <span className="inline-block skew-x-12">Connect on LinkedIn ↗</span>
-              </a>
-            )}
+          {ENGINEER.linkedin && (
             <a
-              href={ENGINEER.github}
+              href={ENGINEER.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="-skew-x-12 border border-white/25 px-5 py-3 font-bold uppercase tracking-wide transition hover:border-white/60"
+              className="w-fit -skew-x-12 bg-rosso px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-rosso-dark"
             >
-              <span className="inline-block skew-x-12">GitHub ↗</span>
+              <span className="inline-block skew-x-12">Connect on LinkedIn ↗</span>
             </a>
-            <a
-              href={SITE.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="-skew-x-12 border border-white/25 px-5 py-3 font-bold uppercase tracking-wide transition hover:border-white/60"
-            >
-              <span className="inline-block skew-x-12">Source code ↗</span>
-            </a>
-          </div>
+          )}
         </div>
       </div>
 

@@ -1,3 +1,5 @@
+import { PageHero } from "@/components/PageHero";
+import { PHOTOS } from "@/lib/photos";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getSeasonCalendar, getSeasonWinners } from "@/lib/f1";
@@ -11,17 +13,12 @@ export const metadata = {
 export default function RacesPage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/5">
-        <div className="track-grid absolute inset-0" />
-        <div className="absolute -right-40 top-0 h-full w-[50%] -skew-x-[18deg] bg-gradient-to-l from-rosso/20 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-5 pb-14 pt-20">
-          <p className="eyebrow">Season calendar</p>
-          <h1 className="mt-4 text-6xl font-black uppercase italic leading-[0.9] md:text-8xl">Races</h1>
-          <p className="mt-5 max-w-xl text-lg text-ash">
-            Every round of the season. Finished races show the winner. Click one for the full result.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Season calendar"
+        title="Races"
+        blurb="Every round of the season. Finished races show the winner. Click one for the full result."
+        photo={PHOTOS.races}
+      />
 
       <section className="mx-auto max-w-7xl px-5 pt-12">
         <Suspense fallback={<CalendarSkeleton />}>

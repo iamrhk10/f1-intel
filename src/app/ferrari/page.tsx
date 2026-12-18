@@ -1,3 +1,5 @@
+import { PageHero } from "@/components/PageHero";
+import { PHOTOS } from "@/lib/photos";
 import Image from "next/image";
 import { Suspense } from "react";
 import {
@@ -17,39 +19,19 @@ export default function FerrariPage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden border-b border-white/5">
-        <div className="absolute inset-0 overflow-hidden">
-          <Image
-            src="/images/ferrari-hero.jpg"
-            alt="A Ferrari Formula 1 car on display"
-            fill
-            priority
-            sizes="100vw"
-            className="hero-zoom object-cover object-[center_60%]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-rosso-dark/40 to-carbon-950/70" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_90%,rgba(7,7,10,0.9),transparent_60%)]" />
+      <PageHero
+        eyebrow="Feature · Since 1950"
+        title={<>Scuderia<br /><span className="text-rosso">Ferrari</span></>}
+        blurb="The only team to race in every Formula 1 season since the championship began. Here's the story, the cars and the numbers."
+        photo={PHOTOS.ferrari}
+        tall
+      >
+        <div className="mt-10 max-w-3xl border-t border-white/15 pt-8">
+          <Suspense fallback={<FerrariStatsSkeleton />}>
+            <FerrariStats />
+          </Suspense>
         </div>
-
-        <div className="relative mx-auto flex min-h-[88vh] max-w-7xl flex-col justify-end px-5 pb-16 pt-32">
-          <p className="eyebrow text-chalk/80">Feature · Since 1950</p>
-          <h1 className="mt-4 text-6xl font-black uppercase italic leading-[0.88] tracking-tight md:text-8xl lg:text-[9rem]">
-            Scuderia
-            <br />
-            <span className="text-rosso">Ferrari</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-chalk/85">
-            The only team to race in every Formula 1 season since the championship began.
-            Here&apos;s the story, the cars and the numbers.
-          </p>
-          <div className="mt-10 border-t border-white/15 pt-8">
-            <Suspense fallback={<FerrariStatsSkeleton />}>
-              <FerrariStats />
-            </Suspense>
-          </div>
-        </div>
-        <p className="absolute bottom-3 right-4 font-mono text-[10px] text-white/40">Photo: Unsplash</p>
-      </section>
+      </PageHero>
 
       {/* ── Eras timeline ── */}
       <section className="mx-auto max-w-7xl px-5 pt-24">

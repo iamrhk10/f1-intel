@@ -1,3 +1,5 @@
+import { PageHero } from "@/components/PageHero";
+import { PHOTOS } from "@/lib/photos";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getConstructorStandings, getDriverStandings } from "@/lib/f1";
@@ -12,19 +14,12 @@ export const metadata = {
 export default function TeamsPage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/5">
-        <div className="track-grid absolute inset-0" />
-        <div className="absolute -right-40 top-0 h-full w-[50%] -skew-x-[18deg] bg-gradient-to-l from-rosso/20 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-5 pb-14 pt-20">
-          <p className="eyebrow">The grid</p>
-          <h1 className="mt-4 text-6xl font-black uppercase italic leading-[0.9] md:text-8xl">
-            Teams &amp; <span className="text-rosso">drivers</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-ash">
-            Every team on the grid, ranked by this season&apos;s points. Click a team for its full season.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="The grid"
+        title={<>Teams &amp; <span className="text-rosso">drivers</span></>}
+        blurb="Every team on the grid, ranked by this season's points. Click a team for its full season."
+        photo={PHOTOS.teams}
+      />
 
       <Suspense fallback={<GridSkeleton />}>
         <TeamsAndDrivers />
