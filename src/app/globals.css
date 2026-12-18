@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* ── Slipstream design tokens ─────────────────────────────── */
 @theme {
   --color-carbon-950: #07070a;
   --color-carbon-900: #0d0d12;
@@ -29,7 +28,6 @@ html {
   color: white;
 }
 
-/* Subtle carbon-weave background used on hero + cards */
 .carbon-weave {
   background-color: var(--color-carbon-900);
   background-image:
@@ -40,7 +38,6 @@ html {
   background-size: 6px 6px;
 }
 
-/* Track-grid lines for the hero */
 .track-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
@@ -49,7 +46,6 @@ html {
   mask-image: radial-gradient(ellipse at 70% 40%, black 30%, transparent 75%);
 }
 
-/* Section label: small caps with a red tick */
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -76,6 +72,15 @@ html {
   animation: streak 2.8s cubic-bezier(0.6, 0, 0.2, 1) infinite;
 }
 
+@keyframes hero-zoom {
+  from { transform: scale(1.12); }
+  to { transform: scale(1.02); }
+}
+.hero-zoom {
+  animation: hero-zoom 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .speed-streak { animation: none; opacity: 0; }
+  .hero-zoom { animation: none; transform: scale(1.02); }
 }

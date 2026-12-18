@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -22,15 +23,28 @@ const EXPLORE = [
 export default function HomePage() {
   return (
     <>
-      {/* ── Hero (photo comes in Step 3c) ── */}
+      {/* Hero with photo */}
       <section className="relative overflow-hidden border-b border-white/5">
-        <div className="track-grid absolute inset-0" />
-        <div className="absolute -right-40 top-0 h-full w-[60%] -skew-x-[18deg] bg-gradient-to-l from-rosso/25 via-rosso/5 to-transparent" />
+        {/* Photo: full background on phones, right half on laptops */}
+        <div className="absolute inset-0 overflow-hidden lg:left-auto lg:w-[55%]">
+          <Image
+            src="/images/hero-1.jpg"
+            alt="A Ferrari Formula 1 car on display"
+            fill
+            priority
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            className="hero-zoom object-cover object-[center_65%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-carbon-950 via-carbon-950/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-carbon-950 via-transparent to-carbon-950/40" />
+        </div>
+        {/* On phones, darken the photo so the text stays readable */}
+        <div className="absolute inset-0 bg-carbon-950/70 lg:hidden" />
         <div className="speed-streak absolute left-0 top-1/2 h-px w-1/4 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
 
-        <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-16 md:pb-28 md:pt-24">
+        <div className="relative mx-auto flex min-h-[78vh] max-w-7xl flex-col justify-center px-5 py-20">
           {IS_MOCK && (
-            <span className="mb-6 inline-block rounded-sm bg-amber px-2 py-1 font-mono text-xs font-semibold uppercase text-black">
+            <span className="mb-6 inline-block w-fit rounded-sm bg-amber px-2 py-1 font-mono text-xs font-semibold uppercase text-black">
               Sample data mode
             </span>
           )}
@@ -38,7 +52,7 @@ export default function HomePage() {
           <h1 className="mt-5 max-w-4xl text-5xl font-black uppercase italic leading-[0.92] tracking-tight md:text-7xl lg:text-8xl">
             Every lap.<br />Every car.<br /><span className="text-rosso">Decoded.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ash">
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-chalk/80">
             Live standings and results, plain-English breakdowns of how a modern F1 car
             works, and the full story of the oldest team on the grid.
           </p>
@@ -46,14 +60,15 @@ export default function HomePage() {
             <Link href="/ferrari" className="-skew-x-12 bg-rosso px-6 py-3 font-bold uppercase tracking-wide text-white transition hover:bg-rosso-dark">
               <span className="inline-block skew-x-12">Inside Ferrari →</span>
             </Link>
-            <Link href="/cars" className="-skew-x-12 border border-white/20 px-6 py-3 font-bold uppercase tracking-wide transition hover:border-white/50">
+            <Link href="/cars" className="-skew-x-12 border border-white/30 bg-carbon-950/40 px-6 py-3 font-bold uppercase tracking-wide backdrop-blur-sm transition hover:border-white/60">
               <span className="inline-block skew-x-12">How F1 cars work</span>
             </Link>
           </div>
         </div>
+        <p className="absolute bottom-3 right-4 font-mono text-[10px] text-white/40">Photo: Unsplash</p>
       </section>
 
-      {/* ── Race weekend ── */}
+      {/* Race weekend */}
       <section className="mx-auto max-w-7xl px-5 pt-16">
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <Suspense fallback={<NextRaceSkeleton />}>
@@ -65,7 +80,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Championships ── */}
+      {/* Championships */}
       <section className="mx-auto max-w-7xl px-5 pt-20">
         <h2 className="text-3xl font-black uppercase italic md:text-4xl">The championship</h2>
         <div className="mt-8 grid gap-12 lg:grid-cols-[3fr_2fr]">
@@ -78,7 +93,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Explore ── */}
+      {/* Explore */}
       <section className="mx-auto max-w-7xl px-5 pt-20">
         <h2 className="text-3xl font-black uppercase italic md:text-4xl">Explore</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
