@@ -9,26 +9,27 @@ function finished(status: string) {
 }
 
 /* ── Big live numbers in the hero ───────────────────────────── */
-export async function TeamStats({ team }: { team: string }) {
+export async function TeamStats({
+  team,
+  extra = [],
+}: {
+  team: string;
+  /** Extra numbers from our own content, e.g. Ferrari's titles */
+  extra?: { label: string; value: number }[];
+}) {
   const res = await getTeamStats(team);
   const s = res.ok ? res.data : null;
   const items = [
     { label: "Grands Prix", value: s?.races },
     { label: "Wins", value: s?.wins },
-    { label: "Pole positions", value: s?.poles },
-    { label: "Drivers' titles", value: s?.driverTitles },
-    { label: "Constructors' titles", value: s?.constructorTitles },
+    ...extra,
   ];
   return (
-    <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+    <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
       {items.map((it) => (
         <div key={it.label}>
-          <dd className="text-4xl font-black italic tabular-nums md:text-5xl">
-            {it.value ?? "—"}
-          </dd>
-          <dt className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-chalk/70">
-            {it.label}
-          </dt>
+          <dd className="text-4xl font-black italic tabular-nums md:text-5xl">{it.value ?? "—"}</dd>
+          <dt className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-chalk/70">{it.label}</dt>
         </div>
       ))}
     </dl>

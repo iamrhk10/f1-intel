@@ -66,3 +66,11 @@ export const CHAMPIONS = [
   { name: "Michael Schumacher", years: ["2000", "2001", "2002", "2003", "2004"] },
   { name: "Kimi Räikkönen", years: ["2007"] },
 ];
+
+export const CONSTRUCTOR_TITLES = [
+  "1961", "1964", "1975", "1976", "1977", "1979", "1982", "1983",
+  "1999", "2000", "2001", "2002", "2003", "2004", "2007", "2008",
+];
+
+/** Drivers' titles: one per season listed in CHAMPIONS. */
+export const DRIVER_TITLE_COUNT = CHAMPIONS.reduce((n, c) => n + c.years.length, 0);

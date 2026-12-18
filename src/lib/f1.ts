@@ -138,42 +138,27 @@ async function getTotal(path: string): Promise<number> {
 }
 
 export interface TeamStats {
-  wins: number;
-  poles: number;
-  constructorTitles: number;
-  driverTitles: number;
   races: number;
+  wins: number;
 }
 
 /**
- * All-time numbers for one team, counted live from the API.
- * Asked one at a time (see the queue above). Each number is optional:
- * if one query fails, the others still show.
+ * All-time Grands Prix and wins for one team, counted live from the API.
+ * (Titles and poles aren't reliable from this API: its qualifying data
+ * only goes back a few decades, so those numbers live in our own content.)
  */
-export async function getTeamStats(team: string): Promise<Result<Partial<TeamStats>>> {
+export async function getTeamStats(team: string): Promise<Result<TeamStats>> {
   "use cache";
   cacheTag("team-stats");
-  const queries: [keyof TeamStats, string][] = [
-    ["races", `/constructors/${team}/races.json`],
-    ["wins", `/constructors/${team}/results/1.json`],
-    ["poles", `/constructors/${team}/qualifying/1.json`],
-    ["driverTitles", `/constructors/${team}/driverStandings/1/seasons.json`],
-    ["constructorTitles", `/constructors/${team}/constructorStandings/1/seasons.json`],
-  ];
-  const data: Partial<TeamStats> = {};
-  let failed = 0;
-  for (const [key, path] of queries) {
-    try {
-      data[key] = await getTotal(path);
-    } catch {
-      failed++;
-    }
+  try {
+    const races = await getTotal(`/constructors/${team}/races.json`);
+    const wins = await getTotal(`/constructors/${team}/results/1.json`);
+    cacheLife("days");
+    return { ok: true, data: { races, wins } };
+  } catch (e) {
+    cacheLife("seconds");
+    return { ok: false, error: (e as Error).message };
   }
-  // Only cache for long if every number loaded
-  if (failed === 0) cacheLife("days");
-  else cacheLife("seconds");
-  if (failed === queries.length) return { ok: false, error: "All team stats requests failed" };
-  return { ok: true, data };
 }
 
 /** Every race this season with both of the team's drivers' results. */
