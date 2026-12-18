@@ -30,9 +30,9 @@ async function getJson(path: string): Promise<any> {
 }
 
 /**
- * Every query is cached for a few hours: F1 data only changes on race
+ * Every query below is cached for a few hours: F1 data only changes on race
  * weekends, and Jolpica is a free, volunteer-run service we shouldn't hammer.
- * If a request fails, the failure is cached for seconds only, so the page
+ * If the request fails, we cache the failure for seconds only, so the page
  * retries on the next visit instead of showing an error for hours.
  */
 
@@ -96,6 +96,63 @@ export async function getSeasonCalendar(
   cacheTag("calendar");
   try {
     const json = await getJson(`/${season}.json`);
+    cacheLife("hours");
+    return { ok: true, data: json.MRData.RaceTable.Races ?? [] };
+  } catch (e) {
+    cacheLife("seconds");
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
+/** Combine a race's date + time fields into one ISO timestamp. */
+export function raceStart(race: Race): string {
+  return `${race.date}T${race.time ?? "14:00:00Z"}`;
+}
+
+/* ── Team-level queries (used by the Ferrari page) ───────────── */
+
+/** Reads only the `total` count from a query, e.g. how many wins a team has. */
+async function getTotal(path: string): Promise<number> {
+  const json = await getJson(`${path}?limit=1`);
+  return Number(json.MRData.total);
+}
+
+export interface TeamStats {
+  wins: number;
+  poles: number;
+  constructorTitles: number;
+  driverTitles: number;
+  races: number;
+}
+
+/** All-time numbers for one team, counted live from the API. */
+export async function getTeamStats(team: string): Promise<Result<TeamStats>> {
+  "use cache";
+  cacheTag("team-stats");
+  try {
+    const [wins, poles, constructorTitles, driverTitles, races] = await Promise.all([
+      getTotal(`/constructors/${team}/results/1.json`),
+      getTotal(`/constructors/${team}/qualifying/1.json`),
+      getTotal(`/constructors/${team}/constructorStandings/1/seasons.json`),
+      getTotal(`/constructors/${team}/driverStandings/1/seasons.json`),
+      getTotal(`/constructors/${team}/races.json`),
+    ]);
+    cacheLife("days");
+    return { ok: true, data: { wins, poles, constructorTitles, driverTitles, races } };
+  } catch (e) {
+    cacheLife("seconds");
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
+/** Every race this season with both of the team's drivers' results. */
+export async function getTeamSeasonResults(
+  team: string,
+): Promise<Result<RaceWithResults[]>> {
+  "use cache";
+  cacheTag("results");
+  try {
+    const json = await getJson(`/current/constructors/${team}/results.json?limit=100`);
     cacheLife("hours");
     return { ok: true, data: json.MRData.RaceTable.Races ?? [] };
   } catch (e) {

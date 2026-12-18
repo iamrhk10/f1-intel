@@ -1,81 +1,104 @@
 // SAMPLE DATA for offline development only (enabled with F1_MOCK=1).
 // Points and results here are made up. They are NOT real race results.
+// The site shows a "Sample data" badge whenever this is active.
 
 const C = {
-    ferrari: { constructorId: "ferrari", name: "Ferrari", nationality: "Italian" },
-    mclaren: { constructorId: "mclaren", name: "McLaren", nationality: "British" },
-    mercedes: { constructorId: "mercedes", name: "Mercedes", nationality: "German" },
-    red_bull: { constructorId: "red_bull", name: "Red Bull", nationality: "Austrian" },
-    williams: { constructorId: "williams", name: "Williams", nationality: "British" },
-    aston_martin: { constructorId: "aston_martin", name: "Aston Martin", nationality: "British" },
-  };
-  
-  const D = [
-    ["leclerc", "16", "LEC", "Charles", "Leclerc", "Monegasque", C.ferrari],
-    ["norris", "4", "NOR", "Lando", "Norris", "British", C.mclaren],
-    ["russell", "63", "RUS", "George", "Russell", "British", C.mercedes],
-    ["hamilton", "44", "HAM", "Lewis", "Hamilton", "British", C.ferrari],
-    ["max_verstappen", "1", "VER", "Max", "Verstappen", "Dutch", C.red_bull],
-    ["piastri", "81", "PIA", "Oscar", "Piastri", "Australian", C.mclaren],
-    ["antonelli", "12", "ANT", "Andrea Kimi", "Antonelli", "Italian", C.mercedes],
-    ["sainz", "55", "SAI", "Carlos", "Sainz", "Spanish", C.williams],
-    ["alonso", "14", "ALO", "Fernando", "Alonso", "Spanish", C.aston_martin],
-    ["albon", "23", "ALB", "Alexander", "Albon", "Thai", C.williams],
-  ] as const;
-  
-  const driver = (d: (typeof D)[number]) => ({
-    driverId: d[0], permanentNumber: d[1], code: d[2],
-    givenName: d[3], familyName: d[4], nationality: d[5],
-  });
-  
-  const points = [312, 298, 251, 230, 214, 188, 120, 74, 61, 40];
-  
-  const circuit = (id: string, name: string, locality: string, country: string) => ({
-    circuitId: id, circuitName: name, Location: { locality, country },
-  });
-  
-  const calendar = [
-    { season: "2027", round: "1", raceName: "Australian Grand Prix", date: "2027-03-14", time: "04:00:00Z", Circuit: circuit("albert_park", "Albert Park Grand Prix Circuit", "Melbourne", "Australia") },
-    { season: "2027", round: "2", raceName: "Chinese Grand Prix", date: "2027-03-28", time: "07:00:00Z", Circuit: circuit("shanghai", "Shanghai International Circuit", "Shanghai", "China") },
-    { season: "2027", round: "3", raceName: "Japanese Grand Prix", date: "2027-04-11", time: "05:00:00Z", Circuit: circuit("suzuka", "Suzuka Circuit", "Suzuka", "Japan") },
-  ];
-  
-  const lastRace = {
-    season: "2026", round: "24", raceName: "Abu Dhabi Grand Prix", date: "2026-12-06", time: "13:00:00Z",
-    Circuit: circuit("yas_marina", "Yas Marina Circuit", "Abu Dhabi", "UAE"),
-    Results: D.slice(0, 10).map((d, i) => ({
-      position: String(i + 1), points: String([25, 18, 15, 12, 10, 8, 6, 4, 2, 1][i]),
-      grid: String(((i * 3) % 10) + 1), laps: "58", status: "Finished",
-      Driver: driver(d), Constructor: d[6],
-      Time: i === 0 ? { time: "1:26:07.469" } : { time: `+${(i * 2.381).toFixed(3)}` },
-    })),
-  };
-  
-  export function mockResponse(path: string) {
-    if (path.includes("driverStandings")) {
-      return { MRData: { StandingsTable: { StandingsLists: [{
-        season: "2026", round: "24",
-        DriverStandings: D.map((d, i) => ({
-          position: String(i + 1), points: String(points[i]), wins: String(Math.max(0, 6 - i)),
-          Driver: driver(d), Constructors: [d[6]],
-        })),
-      }] } } };
-    }
-    if (path.includes("constructorStandings")) {
-      const totals = new Map<string, number>();
-      D.forEach((d, i) => totals.set(d[6].constructorId, (totals.get(d[6].constructorId) ?? 0) + points[i]));
-      const rows = Object.values(C)
-        .map((c) => ({ c, pts: totals.get(c.constructorId) ?? 0 }))
-        .sort((a, b) => b.pts - a.pts);
-      return { MRData: { StandingsTable: { StandingsLists: [{
-        season: "2026", round: "24",
-        ConstructorStandings: rows.map((r, i) => ({
-          position: String(i + 1), points: String(r.pts), wins: String(Math.max(0, 5 - i)), Constructor: r.c,
-        })),
-      }] } } };
-    }
-    if (path.includes("last/results")) return { MRData: { RaceTable: { Races: [lastRace] } } };
-    return { MRData: { RaceTable: { Races: calendar } } };
+  ferrari: { constructorId: "ferrari", name: "Ferrari", nationality: "Italian" },
+  mclaren: { constructorId: "mclaren", name: "McLaren", nationality: "British" },
+  mercedes: { constructorId: "mercedes", name: "Mercedes", nationality: "German" },
+  red_bull: { constructorId: "red_bull", name: "Red Bull", nationality: "Austrian" },
+  williams: { constructorId: "williams", name: "Williams", nationality: "British" },
+  aston_martin: { constructorId: "aston_martin", name: "Aston Martin", nationality: "British" },
+};
+
+const D = [
+  ["leclerc", "16", "LEC", "Charles", "Leclerc", "Monegasque", C.ferrari],
+  ["norris", "4", "NOR", "Lando", "Norris", "British", C.mclaren],
+  ["russell", "63", "RUS", "George", "Russell", "British", C.mercedes],
+  ["hamilton", "44", "HAM", "Lewis", "Hamilton", "British", C.ferrari],
+  ["max_verstappen", "1", "VER", "Max", "Verstappen", "Dutch", C.red_bull],
+  ["piastri", "81", "PIA", "Oscar", "Piastri", "Australian", C.mclaren],
+  ["antonelli", "12", "ANT", "Andrea Kimi", "Antonelli", "Italian", C.mercedes],
+  ["sainz", "55", "SAI", "Carlos", "Sainz", "Spanish", C.williams],
+  ["alonso", "14", "ALO", "Fernando", "Alonso", "Spanish", C.aston_martin],
+  ["albon", "23", "ALB", "Alexander", "Albon", "Thai", C.williams],
+] as const;
+
+const driver = (d: (typeof D)[number]) => ({
+  driverId: d[0], permanentNumber: d[1], code: d[2],
+  givenName: d[3], familyName: d[4], nationality: d[5],
+});
+
+const points = [312, 298, 251, 230, 214, 188, 120, 74, 61, 40];
+
+const circuit = (id: string, name: string, locality: string, country: string) => ({
+  circuitId: id, circuitName: name, Location: { locality, country },
+});
+
+const calendar = [
+  { season: "2027", round: "1", raceName: "Australian Grand Prix", date: "2027-03-14", time: "04:00:00Z", Circuit: circuit("albert_park", "Albert Park Grand Prix Circuit", "Melbourne", "Australia") },
+  { season: "2027", round: "2", raceName: "Chinese Grand Prix", date: "2027-03-28", time: "07:00:00Z", Circuit: circuit("shanghai", "Shanghai International Circuit", "Shanghai", "China") },
+  { season: "2027", round: "3", raceName: "Japanese Grand Prix", date: "2027-04-11", time: "05:00:00Z", Circuit: circuit("suzuka", "Suzuka Circuit", "Suzuka", "Japan") },
+];
+
+const lastRace = {
+  season: "2026", round: "24", raceName: "Abu Dhabi Grand Prix", date: "2026-12-06", time: "13:00:00Z",
+  Circuit: circuit("yas_marina", "Yas Marina Circuit", "Abu Dhabi", "UAE"),
+  Results: D.slice(0, 10).map((d, i) => ({
+    position: String(i + 1), points: String([25, 18, 15, 12, 10, 8, 6, 4, 2, 1][i]),
+    grid: String(((i * 3) % 10) + 1), laps: "58", status: "Finished",
+    Driver: driver(d), Constructor: d[6],
+    Time: i === 0 ? { time: "1:26:07.469" } : { time: `+${(i * 2.381).toFixed(3)}` },
+  })),
+};
+
+const ferrariSeason = calendar.concat(calendar).map((race, i) => ({
+  ...race,
+  season: "2026",
+  round: String(i + 1),
+  Results: [
+    { position: String((i % 5) + 1), points: String([25, 18, 15, 12, 10][i % 5]), grid: "3", laps: "57", status: "Finished", Driver: driver(D[0]), Constructor: C.ferrari },
+    { position: String(((i + 2) % 7) + 2), points: String([18, 15, 12, 10, 8, 6, 4][(i + 2) % 7]), grid: "5", laps: "57", status: "Finished", Driver: driver(D[3]), Constructor: C.ferrari },
+  ],
+}));
+
+export function mockResponse(path: string) {
+  // Team totals (wins, poles, titles): sample numbers only
+  if (path.includes("/constructors/") && path.endsWith("limit=1")) {
+    const total =
+      path.includes("results/1") ? 248 :
+      path.includes("qualifying/1") ? 254 :
+      path.includes("constructorStandings/1") ? 16 :
+      path.includes("driverStandings/1") ? 15 : 1120;
+    return { MRData: { total: String(total) } };
   }
-  
-  export const IS_MOCK = process.env.F1_MOCK === "1";
+  if (path.includes("/constructors/") && path.includes("results.json")) {
+    return { MRData: { RaceTable: { Races: ferrariSeason } } };
+  }
+  if (path.includes("driverStandings")) {
+    return { MRData: { StandingsTable: { StandingsLists: [{
+      season: "2026", round: "24",
+      DriverStandings: D.map((d, i) => ({
+        position: String(i + 1), points: String(points[i]), wins: String(Math.max(0, 6 - i)),
+        Driver: driver(d), Constructors: [d[6]],
+      })),
+    }] } } };
+  }
+  if (path.includes("constructorStandings")) {
+    const totals = new Map<string, number>();
+    D.forEach((d, i) => totals.set(d[6].constructorId, (totals.get(d[6].constructorId) ?? 0) + points[i]));
+    const rows = Object.values(C)
+      .map((c) => ({ c, pts: totals.get(c.constructorId) ?? 0 }))
+      .sort((a, b) => b.pts - a.pts);
+    return { MRData: { StandingsTable: { StandingsLists: [{
+      season: "2026", round: "24",
+      ConstructorStandings: rows.map((r, i) => ({
+        position: String(i + 1), points: String(r.pts), wins: String(Math.max(0, 5 - i)), Constructor: r.c,
+      })),
+    }] } } };
+  }
+  if (path.includes("last/results")) return { MRData: { RaceTable: { Races: [lastRace] } } };
+  return { MRData: { RaceTable: { Races: calendar } } };
+}
+
+export const IS_MOCK = process.env.F1_MOCK === "1";
