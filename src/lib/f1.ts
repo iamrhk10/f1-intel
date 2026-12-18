@@ -18,14 +18,34 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 // Set F1_MOCK=1 in .env.local to develop offline with sample data.
 const USE_MOCK = process.env.F1_MOCK === "1";
 
+/**
+ * Jolpica allows about 4 requests per second and a few hundred per hour.
+ * Every request waits for its turn in this queue, spaced 350 ms apart,
+ * so a page that needs several queries never bursts past the limit.
+ */
+let queue: Promise<void> = Promise.resolve();
+function nextSlot(): Promise<void> {
+  const slot = queue;
+  queue = queue.then(() => new Promise((r) => setTimeout(r, 350)));
+  return slot;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function getJson(path: string): Promise<any> {
   if (USE_MOCK) return mockResponse(path);
+  await nextSlot();
   const res = await fetch(`${BASE}${path}`, {
     signal: AbortSignal.timeout(8000),
-    headers: { Accept: "application/json" },
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "Slipstream F1 fan site (github.com/iamrhk10/f1-intel)",
+    },
   });
-  if (!res.ok) throw new Error(`Jolpica ${res.status} for ${path}`);
+  if (!res.ok) {
+    // Shows up in the terminal running `npm run dev`, so failures are easy to spot
+    console.error(`[f1] Jolpica answered ${res.status} for ${path}`);
+    throw new Error(`Jolpica ${res.status} for ${path}`);
+  }
   return res.json();
 }
 
@@ -127,9 +147,8 @@ export interface TeamStats {
 
 /**
  * All-time numbers for one team, counted live from the API.
- * Jolpica allows only ~4 requests per second, so we ask one at a time
- * instead of all at once. Each number is optional: if one query fails,
- * the others still show.
+ * Asked one at a time (see the queue above). Each number is optional:
+ * if one query fails, the others still show.
  */
 export async function getTeamStats(team: string): Promise<Result<Partial<TeamStats>>> {
   "use cache";
@@ -149,7 +168,6 @@ export async function getTeamStats(team: string): Promise<Result<Partial<TeamSta
     } catch {
       failed++;
     }
-    await new Promise((r) => setTimeout(r, 300)); // stay under the rate limit
   }
   // Only cache for long if every number loaded
   if (failed === 0) cacheLife("days");
